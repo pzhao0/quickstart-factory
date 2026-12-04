@@ -26,9 +26,9 @@ rh-qs-<name>/
 
 ### SKILL.md (required)
 
-The skill entry point and orchestrator. Must comply with the [agentskills.io](https://agentskills.io) open standard and pass `skill-validator --strict --allow-extra-frontmatter`.
+The skill entry point and orchestrator. It must comply with the [agentskills.io](https://agentskills.io) open standard and pass the Factory validation command below.
 
-**YAML frontmatter** (required):
+**YAML frontmatter.** Include `name` and `description`. Use `argument-hint` when callers benefit from seeing the input shape. Add `allowed-tools` only when the skill needs specific tool pre-approvals.
 
 ```yaml
 ---
@@ -270,7 +270,8 @@ core/skills/inception/rh-qs-discovery/
 Every skill's `SKILL.md` must pass validation:
 
 ```bash
-skill-validator --strict --allow-extra-frontmatter core/skills/<category>/<skill-name>/SKILL.md
+skill-validator check --strict --allow-extra-frontmatter --allow-flat-layouts \
+  --allow-dirs=subagents core/skills/<skill-name>/
 ```
 
 Subagent prompts in `subagents/` are NOT standalone skills and are NOT required to follow the agentskills.io spec. They are internal implementation details of their parent skill.
