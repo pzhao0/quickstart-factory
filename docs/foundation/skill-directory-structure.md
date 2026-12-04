@@ -28,7 +28,7 @@ rh-qs-<name>/
 
 The skill entry point and orchestrator. It must comply with the [agentskills.io](https://agentskills.io) open standard and pass the Factory validation command below.
 
-**YAML frontmatter.** Include `name` and `description`. Use `argument-hint` when callers benefit from seeing the input shape. Add `allowed-tools` only when the skill needs specific tool pre-approvals.
+**YAML frontmatter** (required):
 
 ```yaml
 ---
