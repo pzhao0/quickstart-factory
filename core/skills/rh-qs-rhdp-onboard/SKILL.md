@@ -59,7 +59,7 @@ Give available guide work to the [Showroom author](subagents/showroom-author-pro
 
 #### Local verification
 
-Run the existing deployment checks and the one-seat and two-seat render checks with synthetic catalog inputs. Inspect both users' rendered resources and access. Use supported Helm/Makefile checks under `rh-qs-secure`. Direct `oc`, `kubectl`, and cluster API calls are outside this workflow.
+Run the existing deployment checks and the port implementer's count-only render tests for one and two seats. Inspect both users' rendered resources and access, plus hook ordering for any provisioning dependencies. Use supported Helm/Makefile checks under `rh-qs-secure`. Direct `oc`, `kubectl`, and cluster API calls are outside this workflow.
 
 When the guide is available, build and inspect it using the [Showroom preview procedure](references/showroom-preview.md). Share the clickable review link as soon as the preview is ready, independently of the operator pilot.
 

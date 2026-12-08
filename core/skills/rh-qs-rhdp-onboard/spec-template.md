@@ -53,7 +53,7 @@ acceptance_criteria:
     requires_user_approval: false
 validation_rules:
   - id: vr-1
-    check: The provider supplies the user identities and domain used by the chart.
+    check: The chart derives the provider's numbered login identities from user.count and uses the order's domain for seat URLs.
     severity: blocker
 ```
 
