@@ -1,6 +1,6 @@
 # Operator recipe and handoff
 
-Keep the resumable operator record at `.qs-factory/reports/rhdp-onboard.md` in the quickstart checkout. Return the order settings directly to the operator as well. Update the same record when pilot evidence arrives.
+Keep the operator report at `.qs-factory/reports/rhdp-onboard.md` in the quickstart checkout. Return the order settings directly to the operator as well. Update the same report when pilot evidence arrives.
 
 ## Shared pilot
 
@@ -15,14 +15,7 @@ Keep the resumable operator record at `.qs-factory/reports/rhdp-onboard.md` in t
 | Repository and image access | Verify access for GitOps, Showroom, and any child repo, automation project or image consumer the port requires. Record the credential reference for each private source. For Showroom, use the catalog's read-only credential and confirm it will remain valid through retirement. |
 | Optional services and setup | Exact model/service selections, credential delivery or staging, and base readiness steps the operator needs. Record only secret references. |
 
-For each acceptance criterion, record its ID, pass/fail/pending status, and the command and result or the learner action and observation. Distinguish local results, remote revision availability, Showroom review/build, and live pilot evidence. Record pending items with the next action and owner. Use a short lab-specific pilot instruction, for example “Open each learner's assigned guide, upload a document and retrieve its matching passage in that seat.”
-
-## Resuming work
-
-- Checkout path, branch, and commit. For uncommitted work, record the relevant changed paths and where to recover them if the checkout is temporary. Save a fingerprint of any uncommitted inputs needed to reuse test evidence, or identify the checks to rerun.
-- Path to the active spec with the approved walkthrough and deployment decisions. Note any changed seat patterns or attribute names and any decision awaiting approval. Record credential references and synthetic seat examples only.
-- Completed checks and their evidence. Include the rendered Showroom review link and its build inputs when available.
-- First pending action and owner. For publication, include the exact Git ref, rebuilt image coordinates or steps still needed, and any remaining operator setup.
+Give the operator short pilot instructions based on the approved walkthrough. For each acceptance criterion, record its ID, pass/fail/pending status, and the command and result or the learner action and observation. Distinguish local results, remote revision availability, Showroom review/build, and live pilot evidence. Record pending items with the next action and owner.
 
 ## Dedicated handoff or unresolved capability
 

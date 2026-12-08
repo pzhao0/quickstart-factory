@@ -10,8 +10,6 @@ argument-hint: "[quickstart name or repository URL]"
 
 Turn a working OpenShift quickstart into a hands-on lab that an operator can order through the existing Shared FSC catalog item. The author approves the learner walkthrough first, then the deployment configuration that supports it. When the walkthrough requires a dedicated cluster per learner, deliver a Dedicated FSC handoff.
 
-Stop at the requested deliverable for assessment-only, guide review, or pilot follow-up requests. Use the relevant saved decisions when available.
-
 ## Inputs
 
 - The target quickstart's name or repository URL. Work from its checkout under `.rhoai-qs/<slug>/`. Both external and Factory-built quickstarts are supported. Factory pipeline history is optional.
@@ -19,13 +17,17 @@ Stop at the requested deliverable for assessment-only, guide review, or pilot fo
 
 ## Workflow
 
-Continue in one session while approvals and test inputs are available. If work pauses for approval, publication, or an operator check, save the [resume details](output-templates.md#resuming-work) in the operator record before handing off.
+### Phase 0 — Resolve the target
 
-### Phase 0 — Resolve the target and restore saved state
+From the Factory root, run `ls -1 .rhoai-qs/`. Give the complete list, the request, `is_entry_point: false`, and this skill name to the [slug resolver](subagents/validation-skill-prompt.md). For a target repository URL, verify that a matched checkout is its own Git root with that remote. If the target needs a checkout, clone it under `.rhoai-qs/` using the repository name as the slug (choose an unused slug if occupied), then rerun resolution with the updated list and clone slug. Otherwise follow the resolver's confirmation, clarification, or error. Work relative to the resolved checkout.
 
-From the Factory root, run `ls -1 .rhoai-qs/`. Give the complete list, the request, `is_entry_point: false`, and this skill name to the [slug resolver](subagents/validation-skill-prompt.md) before reading a quickstart. Honor its confirmation or disambiguation result. When the request gives a repository URL, check that any matched directory is its own Git root and has that repository as a remote. If it needs a checkout, clone it under an unused slug, then rerun resolution with the updated list and the confirmed clone slug. Work relative to the resolved quickstart from here.
+For a narrower request, use the relevant saved decisions and stop at the requested deliverable.
 
-On resume, read `.qs-factory/pipeline/rhdp-onboard-spec.yaml`, its refined version, and `.qs-factory/reports/rhdp-onboard.md` when present. Use the latest approved and validated spec that applies to the current checkout. Reuse checks only when the tested inputs still match. Rerun the affected checks if uncommitted inputs changed or their prior content cannot be established. Resume at the first unfinished step.
+- For a **fit assessment**, return the fit decision and evidence from Phase 2.
+- For a **guide review**, give the existing pages and any available walkthrough to the [Showroom author](subagents/showroom-author-prompt.md#guide-review) for a read-only review. Return the findings.
+- For a **pilot follow-up**, match the operator's observations to the tested revision and acceptance criteria. Update the existing [operator report](output-templates.md#shared-pilot) with the results and any outstanding checks.
+
+If an onboarding spec exists, offer to reuse or regenerate it following the Factory's resumability convention in `docs/foundation/pipeline-convention.md`. Check any recorded upstream hashes and flag changed inputs. When continuing, read the spec, any refinement, and the operator report if present. Pick up at the first unfinished step and rerun affected checks if their inputs changed or cannot be verified.
 
 ### Phase 1 — Agree on the learner walkthrough
 
