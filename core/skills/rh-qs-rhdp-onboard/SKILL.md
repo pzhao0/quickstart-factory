@@ -8,12 +8,12 @@ argument-hint: "[quickstart name or repository URL]"
 
 ## Goal
 
-Turn a working OpenShift quickstart into a hands-on lab that an operator can order through the existing Shared FSC catalog item. The author approves the learner walkthrough first, then the deployment configuration that supports it. When the walkthrough requires a dedicated cluster per learner, deliver a Dedicated FSC handoff.
+Deliver a working Shared FSC deployment and a Showroom guide for the approved learner walkthrough. Refine the learner walkthrough and deployment together, then ask the author to approve the plan. When the walkthrough requires a dedicated cluster per learner, deliver a Dedicated FSC handoff.
 
 ## Inputs
 
 - The target quickstart's name or repository URL. Work from its checkout under `.rhoai-qs/<slug>/`. Both external and Factory-built quickstarts are supported. Factory pipeline history is optional.
-- The existing demo, deployment instructions, and any walkthrough already approved by the author. Use these to infer the learner activity.
+- The existing demo, deployment instructions, and any walkthrough or learning objectives from the author.
 
 ## Workflow
 
@@ -23,37 +23,31 @@ From the Factory root, run `ls -1 .rhoai-qs/`. Give the complete list, the reque
 
 For a narrower request, use the relevant saved decisions and stop at the requested deliverable.
 
-- For a **fit assessment**, return the fit decision and evidence from Phase 2.
+- For a **fit assessment**, use the supplied walkthrough or infer one from the demo. Return the Phase 2 recommendation, evidence, and any assumption that could change the result. Ask about the learner's intent when it affects fit. Walkthrough approval belongs to full onboarding.
 - For a **guide review**, give the existing pages and any available walkthrough to the [Showroom author](subagents/showroom-author-prompt.md#guide-review) for a read-only review. Return the findings.
 - For a **pilot follow-up**, match the operator's observations to the tested revision and acceptance criteria. Update the existing [operator report](output-templates.md#shared-pilot) with the results and any outstanding checks.
 
 If an onboarding spec exists, offer to reuse or regenerate it following the Factory's resumability convention in `docs/foundation/pipeline-convention.md`. Check any recorded upstream hashes and flag changed inputs. When continuing, read the spec, any refinement, and the operator report if present. Pick up at the first unfinished step and rerun affected checks if their inputs changed or cannot be verified.
 
-### Phase 1 — Agree on the learner walkthrough
+### Phase 1 — Draft the learner walkthrough
 
-Read the quickstart's working demo, deployment instructions, and relevant code. Propose a short sequence in the learner's voice. For each step give the action, observable result, and any essential starting state or access. Identify the mechanisms the learner must observe or use and where sample inputs, simulated targets, or substitute integrations would preserve the objective. If the author has already approved a walkthrough, use it. Otherwise get their approval. Class size belongs to the order form.
+Use the demo and any existing author decisions to draft what learners do and observe, including essential starting state or access. Identify which mechanisms matter to the learning objective. Ask a focused question when the answer would change the exercise or deployment options. For full onboarding, save the draft under `components.walkthrough` in `.qs-factory/pipeline/rhdp-onboard-spec.yaml` using the [spec template](spec-template.md). Carry forward any approvals that still apply.
 
-Save the approved steps and `approved: true` under `components.walkthrough` in `.qs-factory/pipeline/rhdp-onboard-spec.yaml` using the [spec template](spec-template.md) **before assessing fit or proposing deployment**.
+### Phase 2 — Assess fit and agree on the plan
 
-### Phase 2 — Assess FSC fit and agree on the deployment
+Give the current walkthrough and repository to the [deployment assessor](subagents/deployment-assessor-prompt.md). Use its evidence and the [reasoning guardrails](reasoning-guardrails.md) to refine the plan. Present the recommended option and any consequential choices, such as enabling a live integration through GitOps or adapting what the learner does. Record the result and evidence under `components.fit` for full onboarding.
 
-Give the approved walkthrough and repository to the [deployment assessor](subagents/deployment-assessor-prompt.md). Use its evidence and the [reasoning guardrails](reasoning-guardrails.md) to choose a route. Record the result and evidence under `components.fit` in the same spec before continuing, returning a Dedicated handoff, or pausing for a catalog answer.
+- **Shared fits.** Recommend a provider, order settings, and any GitOps extensions needed for the walkthrough. Prefer CNV when it supports the plan. Describe the resources and access the learner or operator needs and which integrations are real or simulated.
+- **Dedicated required.** Return a [Dedicated handoff](output-templates.md#dedicated-handoff-or-unresolved-capability) when the walkthrough needs an isolated cluster or a capability available only on Dedicated. If an adapted exercise is feasible on Shared, offer that choice before closing the Dedicated branch.
+- **Capability unknown.** If a required capability or provisioning permission could invalidate the design, identify the operation and actor and ask RHDP the specific question. Present any feasible alternative to the author while resolving it.
 
-If a substitute changes a mechanism the learner is meant to observe, find a deployment option that supports it or return to Phase 1 for approval of a revised exercise.
+Record the Shared plan in the spec, including seat access, Showroom substitutions, and how each acceptance criterion will be verified. Use synthetic examples or secret references for credentials in the spec, guide, previews, fixtures, and report. Present the walkthrough, deployment choices, and criteria that require author judgment together for approval. Include any application or standard chart changes with the paths, reasons, impact on ordinary deployments, and image rebuilds. Set `approved: true` under `components.walkthrough` and `components.deployment` once the author has approved them.
 
-- **Shared fits.** Present one concrete configuration. Prefer CNV over AWS when the verified CNV variant supports the approved exercises. Tie each consequential choice to a learner step. Cover the order settings, base services, private seat resources, shared resources, identity, model access, real and simulated interactions, and seed/reset behavior as applicable.
-- **Dedicated required.** Return the [Dedicated handoff](output-templates.md#dedicated-handoff-or-unresolved-capability) when the learner needs a separate cluster or a required capability is verified only on Dedicated. If a change could preserve the learning objective on Shared, let the author choose whether to revise the walkthrough. End the Dedicated branch at the handoff.
-- **Capability unknown.** Identify the exact operation, actor, and missing catalog evidence. Resolve it against the provider's order definition or ask the specific RHDP question. Keep the design pending while a material capability remains unverified.
-
-Add the proposed Shared configuration to the same spec. Record seat URL and project patterns, the login flow, Showroom substitutions, and acceptance criteria with how each will be verified. Use synthetic examples or secret references for credential-bearing inputs in the spec, guide, previews, fixtures, and report. Before editing any application code or standard deployment charts, show the author the paths, why the RHDP wrapper needs each change, the impact on ordinary deployments, and any image rebuilds. Obtain approval of the design and any criteria that require author judgment before implementation.
-
-Ask the [deployment assessor](subagents/deployment-assessor-prompt.md) in a fresh task to validate the approved spec against its rules and the selected provider's inputs. Resolve blockers in `rhdp-onboard-spec-refined.yaml` beside the original. If a refinement affects an approved decision or expands scope, get approval before revalidating. Start implementation only when the active spec is approved and validated. Report any unresolved blockers after two refinement attempts. Apply the same approval rule to later scope or decision changes, and tell the author about any additional application or standard chart edit before making it.
+Give the approved spec to the assessor in a fresh task for [design validation](subagents/deployment-assessor-prompt.md#validate-the-design). Block implementation only on an unresolved issue that could make the approved design infeasible or prevent it from meeting the learner objective or seat isolation. Carry chart assertions into local verification and live outcomes into the pilot. Resolve design blockers in `rhdp-onboard-spec-refined.yaml` beside the original. Get approval again only for changed decisions or expanded scope, including additional application or standard chart edits. Report any blockers that remain after two refinements. Proceed with the approved plan once design blockers are resolved.
 
 ### Phase 3 — Implement the Shared port and workshop
 
 Give the active, validated spec path and repository path to the [port implementer](subagents/shared-port-prompt.md), who owns the chart, deployment checks, and approved application changes. Use the [FSC reference](references/shared-fsc.md) for the order contract and reference port.
-
-For pending guide authoring or content review, check whether the required Showroom skills and their supporting prompts and rules are available. If installation would help, offer the exact plugin or skills and installation target from the [RHDP Skills Marketplace](https://github.com/rhpds/rhdp-skills-marketplace). Recheck the dependencies after installation. The author prompt provides a local workflow for clients without the complete plugin.
 
 Give available guide work to the [Showroom author](subagents/showroom-author-prompt.md) with the same inputs. The author owns root `site.yml`, `ui-config.yml`, and `content/`. Run both assignments in parallel when the seat URLs, projects, login, and exercise behavior are settled. If the port must establish any of those details first, wait for that part of its result before drafting the affected exercises. Reconcile both outputs against the same spec before integration checks. Keep the guide in the same quickstart repository and on the same ordered revision as the port.
 
@@ -61,7 +55,7 @@ Give available guide work to the [Showroom author](subagents/showroom-author-pro
 
 #### Local verification
 
-Run the existing deployment checks and the port implementer's count-only render tests for one and two seats. Inspect both users' rendered resources and access, plus hook ordering for any provisioning dependencies. Use supported Helm/Makefile checks under `rh-qs-secure`. Direct `oc`, `kubectl`, and cluster API calls are outside this workflow.
+Review the port implementer's deployment and one- and two-seat render results against the approved criteria. Run checks with missing evidence or changed inputs, using supported Helm/Makefile operations under `rh-qs-secure`. Direct `oc`, `kubectl`, and cluster API calls are outside this workflow.
 
 When the guide is available, build and inspect it using the [Showroom preview procedure](references/showroom-preview.md). Share the clickable review link as soon as the preview is ready, independently of the operator pilot.
 

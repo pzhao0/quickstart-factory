@@ -1,6 +1,6 @@
 # RHDP onboarding spec
 
-Save decisions under the resolved quickstart's `.qs-factory/pipeline/`. Capture the approved walkthrough as soon as it is available so it survives a paused dependency install or fit assessment. Fill the configuration and acceptance criteria from the actual walkthrough. This abbreviated Shared example illustrates the fields.
+Save decisions under the resolved quickstart's `.qs-factory/pipeline/`. Start with the draft walkthrough and refine it as deployment options become clear. Record approval of the walkthrough and deployment once the author agrees to the plan. This abbreviated Shared example illustrates the fields before approval.
 
 ```yaml
 spec_version: 1
@@ -14,7 +14,7 @@ inputs:
 dependencies: []
 components:
   walkthrough:
-    approved: true
+    approved: false
     steps:
       - action: Upload the provided document using the seat URL.
         needs: Learner login and a sample document.
@@ -48,13 +48,15 @@ acceptance_criteria:
     validation: Operator observes the agreed outcome in the two-seat pilot.
     requires_user_approval: false
   - id: ac-2
-    description: Rendered routes and volumes belong to the correct learner.
+    description: The chart derives seat identities from `user.count` and assigns the correct routes and volumes to each learner.
     validation: Inspect one-seat and two-seat Helm renders.
     requires_user_approval: false
 validation_rules:
   - id: vr-1
-    check: The chart derives the provider's numbered login identities from user.count and uses the order's domain for seat URLs.
+    check: The selected order supplies user.count and deployer.domain, and the proposed seat mapping uses them to derive numbered identities and URLs.
     severity: blocker
 ```
 
-Use `dedicated` or `unknown` in `fit.result` for those branches and record the learner requirement or unresolved capability under `evidence`. Omit undecided deployment fields. Use `access` for the seat details the chart and guide share. Under `changes`, list any application or standard chart path that needs editing with its reason, impact on ordinary deployments, and image rebuild if applicable. Record real approvals only. If a prior Factory spec informed the design, record the fields and content hash used under `dependencies`. On resume, compare the fields still relevant to the port.
+Use `dedicated` or `unknown` in `fit.result` for those branches and record the learner requirement or unresolved capability under `evidence`. Omit undecided deployment fields. Use `access` for the seat details the chart and guide share. Under `changes`, list any application or standard chart path that needs editing with its reason, impact on ordinary deployments, and image rebuild if applicable.
+
+Use validation rules for design prerequisites and acceptance criteria for results verified after implementation. When resuming an older spec, carry any design rule that requires a rendered chart or a live order into the corresponding acceptance checks. If a prior Factory spec informed the design, record the fields and content hash used under `dependencies`. On resume, compare the fields still relevant to the port.
